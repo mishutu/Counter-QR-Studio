@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CounterQR Studio — Printable QR Counter Cards & Wi-Fi Signs</title>
+  <meta name="description"
+    content="Create print-ready Google Review, Wi-Fi login, and Digital Menu QR counter cards in 60 seconds." />
+
+  <!-- Fonts (Latin + Cyrillic for English & Bulgarian) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&family=Nunito:wght@600;700;800&family=Oswald:wght@600;700&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Lightweight Client-Side Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="brand-name">CounterQR Studio</span>
+        <span id="pro-badge" class="badge hidden">PRO</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="bg">BG</button>
+      </div>
+      <button type="button" id="open-pro-modal-btn" class="btn btn-pro" data-i18n="unlockProBtn">
+        Unlock Pro — €15
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Sidebar: Controls -->
+    <aside class="sidebar">
+      <!-- Card Type -->
+      <section class="control-group">
+        <label class="group-label" data-i18n="cardTypeLabel">1. Card Type</label>
+        <div class="type-grid">
+          <button type="button" class="type-btn active" data-type="review">
+            <span data-i18n="typeReview">Google Review</span>
+          </button>
+          <button type="button" class="type-btn" data-type="wifi">
+            <span data-i18n="typeWifi">Wi-Fi Login</span>
+          </button>
+          <button type="button" class="type-btn" data-type="menu">
+            <span data-i18n="typeMenu">Menu / Link</span>
+          </button>
+          <button type="button" class="type-btn" data-type="dual">
+            <span data-i18n="typeDual">Dual QR</span>
+            <span class="mini-tag">PRO</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Business Details -->
+      <section class="control-group">
+        <label class="group-label" data-i18n="detailsLabel">2. Business & Text</label>
+
+        <div class="field">
+          <label for="business-name" data-i18n="businessNameLabel">Business Name</label>
+          <input id="business-name" type="text" value="LUMINA COFFEE & BAKERY" maxlength="50" />
+        </div>
+
+        <div class="field">
+          <label for="headline-input" data-i18n="headlineLabel">Headline</label>
+          <input id="headline-input" type="text" value="Loved Your Visit?" maxlength="60" />
+        </div>
+
+        <div class="field">
+          <label for="subtitle-input" data-i18n="subtitleLabel">Subtitle</label>
+          <textarea id="subtitle-input" rows="2"
+            maxlength="120">Scan with your phone camera to leave us a quick 10-second Google review!</textarea>
+        </div>
+      </section>
+
+      <!-- QR Data Inputs (Dynamic) -->
+      <section class="control-group">
+        <label class="group-label" data-i18n="qrDataLabel">3. QR Code Content</label>
+
+        <!-- Single URL Input (Review / Menu) -->
+        <div id="url-fields">
+          <div class="field">
+            <label for="qr-url" data-i18n="urlLabel">Destination Link (URL)</label>
+            <input id="qr-url" type="url" value="https://g.page/r/example/review" placeholder="https://..." />
+          </div>
+        </div>
+
+        <!-- Wi-Fi Inputs (Wi-Fi / Dual) -->
+        <div id="wifi-fields" class="hidden">
+          <div class="field">
+            <label for="wifi-ssid" data-i18n="wifiSsidLabel">Wi-Fi Network Name (SSID)</label>
+            <input id="wifi-ssid" type="text" value="Lumina_Guest_WiFi" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="wifi-pass" data-i18n="wifiPassLabel">Password</label>
+              <input id="wifi-pass" type="text" value="coffee2026" />
+            </div>
+            <div class="field">
+              <label for="wifi-enc" data-i18n="wifiEncLabel">Security</label>
+              <select id="wifi-enc">
+                <option value="WPA">WPA/WPA2</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Open</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary QR Input (Dual Mode Only) -->
+        <div id="dual-fields" class="hidden">
+          <div class="field">
+            <label for="dual-left-label" data-i18n="dualLeftLabel">Left QR Caption</label>
+            <input id="dual-left-label" type="text" value="Free Wi-Fi" maxlength="24" />
+          </div>
+          <div class="field">
+            <label for="dual-right-label" data-i18n="dualRightLabel">Right QR Caption</label>
+            <input id="dual-right-label" type="text" value="Google Review" maxlength="24" />
+          </div>
+          <div class="field">
+            <label for="dual-right-url" data-i18n="dualRightUrlLabel">Right QR Link (URL)</label>
+            <input id="dual-right-url" type="url" value="https://g.page/r/example/review" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Design & Branding -->
+      <section class="control-group">
+        <label class="group-label" data-i18n="designLabel">4. Theme & Branding</label>
+
+        <div class="theme-grid">
+          <div class="field" style="margin-top: 12px;">
+            <label for="font-style" data-i18n="fontLabel">Font Style</label>
+            <select id="font-style">
+              <option value="classic">Classic Editorial (Playfair + Inter)</option>
+              <option value="modern">Modern Clean (Montserrat + Inter)</option>
+              <option value="boutique">Luxury Salon (Cormorant + Montserrat)</option>
+              <option value="friendly">Friendly Rounded (Nunito)</option>
+              <option value="bold">Bold &amp; Punchy (Oswald + Inter)</option>
+              <option value="handwritten">Cafe Handwritten (Caveat + Inter)</option>
+            </select>
+          </div>
+          <button type="button" class="theme-btn active" data-theme="minimal">Minimal</button>
+          <button type="button" class="theme-btn" data-theme="sage">Sage <span class="mini-tag">PRO</span></button>
+          <button type="button" class="theme-btn" data-theme="kraft">Kraft <span class="mini-tag">PRO</span></button>
+          <button type="button" class="theme-btn" data-theme="navy">Navy <span class="mini-tag">PRO</span></button>
+          <button type="button" class="theme-btn" data-theme="luxury">Dark <span class="mini-tag">PRO</span></button>
+        </div>
+
+        <div class="field-row" style="margin-top: 12px;">
+          <div class="field">
+            <label for="logo-upload">
+              <span data-i18n="logoLabel">Logo</span> <span class="mini-tag">PRO</span>
+            </label>
+            <input id="logo-upload" type="file" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="accent-color">
+              <span data-i18n="accentLabel">Accent</span> <span class="mini-tag">PRO</span>
+            </label>
+            <div class="color-row">
+              <input id="accent-color" type="color" value="#1e3a8a" />
+              <button type="button" id="reset-color-btn" class="btn-link" data-i18n="resetBtn">Reset</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="remove-logo-btn" class="btn-link hidden" data-i18n="removeLogoBtn">Remove
+          Logo</button>
+      </section>
+
+      <!-- Export Actions -->
+      <section class="control-group export-group">
+        <label class="group-label" data-i18n="exportLabel">5. Download & Print</label>
+        <div class="field">
+          <label for="print-size" data-i18n="printSizeLabel">Card Size</label>
+          <select id="print-size">
+            <option value="a6">A6 Counter Stand (105 × 148 mm)</option>
+            <option value="a5">A5 Counter Stand (148 × 210 mm)</option>
+          </select>
+        </div>
+
+        <div class="export-buttons">
+          <button type="button" id="export-png-btn" class="btn btn-primary" data-i18n="downloadPngBtn">
+            Download PNG (Free)
+          </button>
+          <button type="button" id="export-pdf-btn" class="btn btn-secondary">
+            <span data-i18n="downloadPdfBtn">Print-Ready PDF</span>
+            <span class="mini-tag">PRO</span>
+          </button>
+          <button type="button" id="export-sheet-btn" class="btn btn-secondary">
+            <span data-i18n="downloadSheetBtn">4-Up A4 Print Sheet</span>
+            <span class="mini-tag">PRO</span>
+          </button>
+        </div>
+        <p id="export-status" class="status-text" aria-live="polite"></p>
+      </section>
+    </aside>
+
+    <!-- Right Stage: Live Card Preview -->
+    <section class="preview-stage">
+      <div class="preview-header">
+        <span data-i18n="livePreviewLabel">Live Print Preview — Point your phone camera to test</span>
+      </div>
+
+      <div class="card-wrapper">
+        <!-- Export Target -->
+        <div id="card-export-target" class="qr-card theme-minimal">
+          <div class="card-top-bar"></div>
+          <div id="pro-preview-overlay" class="pro-preview-overlay hidden" aria-hidden="true"></div>
+
+          <div class="card-inner">
+            <div class="card-brand-block">
+              <img id="card-logo-img" class="card-logo hidden" alt="Business Logo" />
+              <div id="card-business-name" class="card-business-name">LUMINA COFFEE &amp; BAKERY</div>
+            </div>
+
+            <div id="card-icon-badge" class="card-icon-badge"></div>
+
+            <div class="card-copy-block">
+              <h1 id="card-headline" class="card-headline">Loved Your Visit?</h1>
+              <p id="card-subtitle" class="card-subtitle">Scan with your phone camera to leave us a quick 10-second
+                Google review!</p>
+            </div>
+
+            <!-- Single QR Container -->
+            <div id="single-qr-wrap" class="single-qr-wrap">
+              <div class="qr-frame">
+                <canvas id="qr-canvas-main" width="400" height="400"></canvas>
+              </div>
+              <div id="wifi-credentials-badge" class="wifi-badge hidden">
+                <div><strong data-i18n="networkPrefix">Network:</strong> <span id="badge-ssid">Lumina_Guest_WiFi</span>
+                </div>
+                <div id="badge-pass-row"><strong data-i18n="passwordPrefix">Password:</strong> <span
+                    id="badge-pass">coffee2026</span></div>
+              </div>
+            </div>
+
+            <!-- Dual QR Container -->
+            <div id="dual-qr-wrap" class="dual-qr-wrap hidden">
+              <div class="dual-item">
+                <div class="qr-frame qr-frame-sm">
+                  <canvas id="qr-canvas-left" width="320" height="320"></canvas>
+                </div>
+                <div id="card-dual-left-label" class="dual-caption">Free Wi-Fi</div>
+              </div>
+              <div class="dual-item">
+                <div class="qr-frame qr-frame-sm">
+                  <canvas id="qr-canvas-right" width="320" height="320"></canvas>
+                </div>
+                <div id="card-dual-right-label" class="dual-caption">Google Review</div>
+              </div>
+            </div>
+
+            <div id="card-watermark" class="card-watermark">
+              Made with CounterQR Studio
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pro Unlock Modal -->
+  <div id="pro-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button type="button" id="close-pro-modal-btn" class="modal-close" aria-label="Close">&times;</button>
+      <h2 id="modal-title" data-i18n="modalTitle">Unlock CounterQR Pro — €15 Once</h2>
+      <p class="modal-desc" data-i18n="modalDesc">
+        Pay once, use forever. Remove watermarks, unlock all 5 designer themes, add your custom logo, and export
+        print-ready A5/A6 PDFs &amp; 4-up A4 sheets.
+      </p>
+
+      <a id="checkout-link" href="https://buy.polar.sh/polar_cl_ZKJSR8zxFCzLgNlwuR0YTy3BEdoQNL1wC10gL2kBzfF"
+        target="_blank" rel="noopener noreferrer" class="btn btn-pro btn-full" data-i18n="buyLicenseBtn">
+        Buy License Key — €15
+      </a>
+
+      <div class="divider"><span data-i18n="alreadyHaveKey">Already have a key?</span></div>
+
+      <div class="key-form">
+        <input id="license-key-input" type="text" placeholder="Paste your license key (e.g. CQR-XXXX-XXXX)" />
+        <button type="button" id="verify-key-btn" class="btn btn-primary" data-i18n="activateBtn">Activate</button>
+      </div>
+      <p id="license-feedback" class="status-text"></p>
+    </div>
+  </div>
+</body>
+
+</html>
