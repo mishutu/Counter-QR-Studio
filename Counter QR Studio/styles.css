@@ -183,6 +183,7 @@ body {
   display: grid;
   grid-template-columns: 390px 1fr;
   flex: 1;
+  align-items: start;
   min-height: calc(100vh - 61px);
 }
 
@@ -344,12 +345,13 @@ body {
 
 /* Preview Stage */
 .preview-stage {
-  padding: 28px 20px;
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 16px;
+  justify-content: center;
   overflow-y: auto;
 }
 
@@ -745,6 +747,8 @@ body {
   }
 
   .preview-stage {
+    position: static;
+    height: auto;
     padding: 20px 12px;
   }
 
